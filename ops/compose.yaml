@@ -1,0 +1,31 @@
+services:
+  threepasscompilercs396:
+    image: threepasscompilercs396
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+  lexer:
+    build: { context: ., dockerfile: ops/Dockerfile.lexer }
+    ports: ["8081:8080"]
+  parser:
+    build: { context: ., dockerfile: ops/Dockerfile.parser }
+    ports: ["8082:8080"]
+    depends_on: [lexer]
+  codegen:
+    build: { context: ., dockerfile: ops/Dockerfile.codegen }
+    ports: ["8083:8080"]
+    depends_on: [parser]
+  gateway:
+    build: { context: ., dockerfile: ops/Dockerfile.gateway }
+    ports: ["8080:8080"]
+    environment:
+      LEXER_URL:   "http://lexer:8080"
+      PARSER_URL:  "http://parser:8080"
+      CODEGEN_URL: "http://codegen:8080"
+    depends_on: [lexer, parser, codegen]
+networks: { default: { name: compiler_net } }
+healthcheck:
+  test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+  interval: 10s
+  timeout: 2s
+  retries: 5
