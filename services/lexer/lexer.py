@@ -20,7 +20,7 @@ class SourceRequest(BaseModel):
 
 
 #---Token Specification-----
-KEYWORDS = {"let", "if","else","while","return"}
+KEYWORDS = {"fn", "let", "if", "else", "while", "return", "print"}
 
 #Order matters: Longest operator first to avoid partial matches
 TOKEN_SPEC: List[Tuple[str, str]] = [
